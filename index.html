@@ -83,20 +83,9 @@
             transition: all 0.2s ease;
         }
 
-        /* Falls optional ein Puzzle-Bild gesetzt wurde, Zahl klein in die Ecke setzen */
+        /* Falls optional ein Puzzle-Bild gesetzt wurde, Zahl ausblenden */
         .has-puzzle-image .tile-number {
-            position: absolute;
-            top: 8px;
-            right: 8px;
-            font-size: 0.75rem;
-            width: 22px;
-            height: 22px;
-            border-radius: 9999px;
-            background: rgba(15, 23, 42, 0.55);
-            color: #ffffff;
-            display: flex;
-            align-items: center;
-            justify-content: center;
+            display: none;
         }
 
         /* Sanftes Einblenden des einzigen Überraschungsbildes am Ende */
@@ -179,6 +168,9 @@
             // Rastergröße: 3 = 3x3 Schiebepuzzle (8 Kacheln)
             GRID_SIZE: 3,
 
+            // Schwierigkeit: Anzahl der Misch-Züge (weniger = deutlich leichter)
+            SHUFFLE_MOVES: 8,
+
             // Texte oben:
             INITIAL_TITLE: 'С днём рождения Котитос',
             INITIAL_SUBTITLE: 'разгадай пацл 🐟',
@@ -218,13 +210,21 @@
             tiles = Array.from({ length: total }, (_, i) => i);
             emptyIndex = total - 1;
 
-            // Lösbares Mischen durch gültige Züge vom Zielzustand aus
+            // Lösbares, leichtes Mischen durch wenige gültige Züge vom Zielzustand aus
             let lastEmpty = -1;
-            const shuffleSteps = size * size * 25;
+            const shuffleSteps = CONFIG.SHUFFLE_MOVES || 8;
             for (let i = 0; i < shuffleSteps; i++) {
                 const neighbors = getNeighbors(emptyIndex, size).filter(n => n !== lastEmpty);
                 const randomNeighbor = neighbors[Math.floor(Math.random() * neighbors.length)];
                 lastEmpty = emptyIndex;
+                [tiles[emptyIndex], tiles[randomNeighbor]] = [tiles[randomNeighbor], tiles[emptyIndex]];
+                emptyIndex = randomNeighbor;
+            }
+
+            // Falls durch Zufall doch schon gelöst, einen Zug machen
+            if (checkWin()) {
+                const neighbors = getNeighbors(emptyIndex, size);
+                const randomNeighbor = neighbors[0];
                 [tiles[emptyIndex], tiles[randomNeighbor]] = [tiles[randomNeighbor], tiles[emptyIndex]];
                 emptyIndex = randomNeighbor;
             }
