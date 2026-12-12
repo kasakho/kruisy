@@ -215,25 +215,33 @@
                     <span id="programm-chevron" class="text-xs transition-transform duration-200">▼</span>
                 </button>
 
-                <!-- Ausklappbare Programm-Liste + Bild darunter -->
+               <!-- Ausklappbare Programm-Liste + Bild darunter -->
                 <div id="programm-content" class="hidden w-full flex flex-col gap-4 animate-reveal">
     <div class="w-full bg-white/95 backdrop-blur-md rounded-3xl p-5 shadow-xl border border-white text-left">
         <ul class="space-y-3 text-sm sm:text-base text-slate-700 font-medium">
             <li class="flex items-start gap-2.5">
                 <span class="text-sky-500 font-bold">•</span>
-                <span><strong>09.01. – Anreise:</strong> Köln Messe/Deutz (07:30 Uhr) → München Hbf (11:40 Uhr)</span>
+                <span><strong>09.01. – Дорога туда:</strong> Köln Messe/Deutz (07:30) → München Hbf (11:40)</span>
             </li>
             <li class="flex items-start gap-2.5">
                 <span class="text-sky-500 font-bold">•</span>
-                <span><strong>09.01. (abends) – Check-in:</strong> Ankunft & Einchecken im Hotel in Lenggries</span>
+                <span><strong>09.01. (вечером) – Заселение:</strong> Приезд и заселение в отель в Ленггрисе</span>
             </li>
             <li class="flex items-start gap-2.5">
                 <span class="text-sky-500 font-bold">•</span>
-                <span><strong>10.01. – Pistentag:</strong> Lenggries (Skigebiet Brauneck) ⛷️</span>
+                <span><strong>10.01. – День на склоне:</strong> Ленггрис (горнолыжный курорт Браунек) ⛷️</span>
+            </li>
+              <li class="flex items-start gap-2.5">
+                <span class="text-sky-500 font-bold">•</span>
+                <span><strong>10.01. (вечером) – Сауна и парная:</strong> Включены для всех гостей отеля</span>
             </li>
             <li class="flex items-start gap-2.5">
                 <span class="text-sky-500 font-bold">•</span>
-                <span><strong>11.01. – Rückreise:</strong> Ab München Hbf (19:28 Uhr) → Siegburg/Bonn</span>
+                <span><strong>11.01. – Прогулка:</strong> Заглянем в одно или два места, которые нравятся Крысию, например, гора или озеро</span>
+            </li>
+             <li class="flex items-start gap-2.5">
+                <span class="text-sky-500 font-bold">•</span>
+                <span><strong>11.01. – Дорога обратно:</strong> От München Hbf (19:28) → Siegburg/Bonn</span>
             </li>
         </ul>
     </div>
@@ -282,7 +290,7 @@
             // Texte oben:
             INITIAL_TITLE: 'С днём рождения Котитос',
             INITIAL_SUBTITLE: 'разгадай пацл 🐟',
-            WIN_TITLE: 'Полители Крысий',
+            WIN_TITLE: 'Полители Крысий 🎁❄️',
 
             // Wie oft man auf das Ei klicken muss:
             EGG_CLICKS_REQUIRED: 5
@@ -332,7 +340,7 @@
             for (let c = 1; c <= 4; c++) {
                 document.getElementById(`crack-${c}`).classList.add('hidden');
             }
-            eggHint.textContent = `Нажми ${CONFIG.EGG_CLICKS_REQUIRED} раз 🥚`;
+            eggHint.textContent = `Нажми 🥚`;
             gameView.classList.remove('hidden');
 
             const size = CONFIG.GRID_SIZE;
