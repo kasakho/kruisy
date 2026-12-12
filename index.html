@@ -41,7 +41,7 @@
             -webkit-user-select: none;
         }
 
-        /* Einzelne Puzzle-Kachel (Standard: sauber & minimalistisch ohne Spoiler-Bild) */
+        /* Einzelne Puzzle-Kachel */
         .puzzle-tile {
             position: absolute;
             transition: transform 0.22s cubic-bezier(0.25, 1, 0.5, 1), filter 0.15s ease;
@@ -88,7 +88,7 @@
             display: none;
         }
 
-        /* Sanftes Einblenden des einzigen Überraschungsbildes am Ende */
+        /* Sanftes Einblenden der Überraschung am Ende */
         @keyframes revealZoom {
             0% {
                 opacity: 0;
@@ -123,8 +123,8 @@
     <!-- Hauptcontainer -->
     <main class="w-full max-w-md flex flex-col items-center">
         
-        <!-- Kopfbereich -->
-        <header class="text-center mb-6">
+        <!-- Kopfbereich (wird während der Ei-Phase komplett ausgeblendet) -->
+        <header id="page-header" class="text-center mb-6">
             <h1 id="page-title" class="font-serif-title text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight leading-tight">
                 С днём рождения Котитос
             </h1>
@@ -151,12 +151,12 @@
             </div>
         </div>
 
-        <!-- ENTHÜLLUNGS-ANSICHT (erst 5x auf das Ei klicken, dann erscheint NUR das Bild + oben "поздравляю!!") -->
+        <!-- ENTHÜLLUNGS-ANSICHT (erst 5x auf das Ei klicken, dann erscheint "Полители Крысий ⛷️" + Bilder) -->
         <div id="reveal-view" class="hidden w-full max-w-[420px] flex flex-col items-center animate-reveal">
             
-            <!-- Interaktives Ei zum Zerbrechen (5 Klicks) -->
+            <!-- Interaktives Ei zum Zerbrechen (5 Klicks, ganz ohne Text) -->
             <div id="egg-stage" class="flex flex-col items-center justify-center py-6 select-none">
-                <button id="egg-btn" type="button" aria-label="Нажми чтобы разбить"
+                <button id="egg-btn" type="button" aria-label="Яйцо"
                     class="relative w-52 h-64 flex items-center justify-center cursor-pointer focus:outline-none transition-transform active:scale-95">
                     <!-- SVG-Ei mit dynamischen Rissen -->
                     <svg id="egg-svg" viewBox="0 0 200 250" class="w-full h-full drop-shadow-2xl overflow-visible">
@@ -190,9 +190,6 @@
                               fill="none" stroke="#78350f" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
                     </svg>
                 </button>
-                <p id="egg-hint" class="mt-3 text-base font-semibold text-slate-700 bg-white/80 px-4 py-1.5 rounded-full shadow-sm">
-                    Нажми 5 раз 🥚
-                </p>
             </div>
 
             <!-- Das eigentliche Überraschungsbild (erscheint erst nach dem 5. Klick) -->
@@ -217,27 +214,26 @@
 
                 <!-- Ausklappbare Programm-Liste + Bild darunter -->
                 <div id="programm-content" class="hidden w-full flex flex-col gap-4 animate-reveal">
-    <div class="w-full bg-white/95 backdrop-blur-md rounded-3xl p-5 shadow-xl border border-white text-left">
-        <ul class="space-y-3 text-sm sm:text-base text-slate-700 font-medium">
-            <li class="flex items-start gap-2.5">
-                <span class="text-sky-500 font-bold">•</span>
-                <span><strong>09.01. – Anreise:</strong> Köln Messe/Deutz (07:30 Uhr) → München Hbf (11:40 Uhr)</span>
-            </li>
-            <li class="flex items-start gap-2.5">
-                <span class="text-sky-500 font-bold">•</span>
-                <span><strong>09.01. (abends) – Check-in:</strong> Ankunft & Einchecken im Hotel in Lenggries</span>
-            </li>
-            <li class="flex items-start gap-2.5">
-                <span class="text-sky-500 font-bold">•</span>
-                <span><strong>10.01. – Pistentag:</strong> Lenggries (Skigebiet Brauneck) ⛷️</span>
-            </li>
-            <li class="flex items-start gap-2.5">
-                <span class="text-sky-500 font-bold">•</span>
-                <span><strong>11.01. – Rückreise:</strong> Ab München Hbf (19:28 Uhr) → Siegburg/Bonn</span>
-            </li>
-        </ul>
-    </div>
-</div>
+                    <div class="w-full bg-white/95 backdrop-blur-md rounded-3xl p-5 shadow-xl border border-white text-left">
+                        <ul class="space-y-3 text-sm sm:text-base text-slate-700 font-medium">
+                            <li class="flex items-start gap-2.5">
+                                <span class="text-sky-500 font-bold">•</span>
+                                <span><strong>09.01. – Anreise:</strong> Köln Messe/Deutz (07:30 Uhr) → München Hbf (11:40 Uhr)</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <span class="text-sky-500 font-bold">•</span>
+                                <span><strong>09.01. (abends) – Check-in:</strong> Ankunft & Einchecken im Hotel in Lenggries</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <span class="text-sky-500 font-bold">•</span>
+                                <span><strong>10.01. – Pistentag:</strong> Lenggries (Skigebiet Brauneck) ⛷️</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <span class="text-sky-500 font-bold">•</span>
+                                <span><strong>11.01. – Rückreise:</strong> Ab München Hbf (19:28 Uhr) → Siegburg/Bonn</span>
+                            </li>
+                        </ul>
+                    </div>
 
                     <!-- Bild unter dem Programm -->
                     <div class="w-full rounded-3xl overflow-hidden bg-white shadow-2xl border-4 border-white">
@@ -253,13 +249,6 @@
     <!-- KONFIGURATION & SPIELLOGIK                                            -->
     <!-- ===================================================================== -->
     <script>
-        /**
-         * ===================================================================
-         * 🎁 EINSTELLUNGEN FÜR GITHUB PAGES:
-         * ===================================================================
-         * Lege dein Überraschungsbild als "geschenk.jpg" in denselben Ordner
-         * wie diese index.html Datei (oder ändere unten den Dateinamen bei REVEAL_IMAGE).
-         */
         const CONFIG = {
             // 1. Bild, das NACH dem Zerbrechen des Eis angezeigt wird:
             REVEAL_IMAGE: './geschenk2.jpg',
@@ -281,302 +270,3 @@
 
             // Texte oben:
             INITIAL_TITLE: 'С днём рождения Котитос',
-            INITIAL_SUBTITLE: 'разгадай пацл 🐟',
-            WIN_TITLE: 'Полители Крысий ⛷️',
-
-            // Wie oft man auf das Ei klicken muss:
-            EGG_CLICKS_REQUIRED: 5
-        };
-
-        // ===================================================================
-        // INTERNE VARIABLEN & ZUSTAND
-        // ===================================================================
-        let tiles = [];
-        let emptyIndex = 0;
-        let isSolved = false;
-        let eggClicks = 0;
-        let touchStartX = 0;
-        let touchStartY = 0;
-
-        // DOM-Elemente
-        const pageTitle = document.getElementById('page-title');
-        const pageSubtitle = document.getElementById('page-subtitle');
-        const gameView = document.getElementById('game-view');
-        const revealView = document.getElementById('reveal-view');
-        const eggStage = document.getElementById('egg-stage');
-        const eggBtn = document.getElementById('egg-btn');
-        const eggHint = document.getElementById('egg-hint');
-        const finalImageCard = document.getElementById('final-image-card');
-        const boardEl = document.getElementById('puzzle-board');
-        const shuffleBtn = document.getElementById('shuffle-btn');
-        const finalGiftImage = document.getElementById('final-gift-image');
-        const secondGiftImage = document.getElementById('second-gift-image');
-        const programmBtn = document.getElementById('programm-btn');
-        const programmChevron = document.getElementById('programm-chevron');
-        const programmContent = document.getElementById('programm-content');
-        const programmImage = document.getElementById('programm-image');
-
-        // Initialisiert und mischt ein neues lösbares Puzzle
-        function startNewPuzzle() {
-            isSolved = false;
-            eggClicks = 0;
-            pageTitle.textContent = CONFIG.INITIAL_TITLE;
-            pageSubtitle.textContent = CONFIG.INITIAL_SUBTITLE;
-            pageSubtitle.classList.remove('hidden');
-
-            revealView.classList.add('hidden');
-            eggStage.classList.remove('hidden');
-            finalImageCard.classList.add('hidden');
-            programmContent.classList.add('hidden');
-            programmChevron.style.transform = 'rotate(0deg)';
-            for (let c = 1; c <= 4; c++) {
-                document.getElementById(`crack-${c}`).classList.add('hidden');
-            }
-            eggHint.textContent = `Нажми ${CONFIG.EGG_CLICKS_REQUIRED} раз 🥚`;
-            gameView.classList.remove('hidden');
-
-            const size = CONFIG.GRID_SIZE;
-            const total = size * size;
-            tiles = Array.from({ length: total }, (_, i) => i);
-            emptyIndex = total - 1;
-
-            // Lösbares, leichtes Mischen durch wenige gültige Züge vom Zielzustand aus
-            let lastEmpty = -1;
-            const shuffleSteps = CONFIG.SHUFFLE_MOVES || 8;
-            for (let i = 0; i < shuffleSteps; i++) {
-                const neighbors = getNeighbors(emptyIndex, size).filter(n => n !== lastEmpty);
-                const randomNeighbor = neighbors[Math.floor(Math.random() * neighbors.length)];
-                lastEmpty = emptyIndex;
-                [tiles[emptyIndex], tiles[randomNeighbor]] = [tiles[randomNeighbor], tiles[emptyIndex]];
-                emptyIndex = randomNeighbor;
-            }
-
-            // Falls durch Zufall doch schon gelöst, einen Zug machen
-            if (checkWin()) {
-                const neighbors = getNeighbors(emptyIndex, size);
-                const randomNeighbor = neighbors[0];
-                [tiles[emptyIndex], tiles[randomNeighbor]] = [tiles[randomNeighbor], tiles[emptyIndex]];
-                emptyIndex = randomNeighbor;
-            }
-
-            renderBoard();
-        }
-
-        // Gibt gültige Nachbar-Indizes des leeren Feldes zurück
-        function getNeighbors(index, size) {
-            const row = Math.floor(index / size);
-            const col = index % size;
-            const neighbors = [];
-            if (row > 0) neighbors.push(index - size);
-            if (row < size - 1) neighbors.push(index + size);
-            if (col > 0) neighbors.push(index - 1);
-            if (col < size - 1) neighbors.push(index + 1);
-            return neighbors;
-        }
-
-        // Rendert alle Kacheln auf dem Spielfeld
-        function renderBoard() {
-            const size = CONFIG.GRID_SIZE;
-            const total = size * size;
-            const tilePercent = 100 / size;
-            const activePuzzleImg = CONFIG.PUZZLE_IMAGE;
-
-            boardEl.innerHTML = '';
-            if (activePuzzleImg) {
-                boardEl.classList.add('has-puzzle-image');
-            } else {
-                boardEl.classList.remove('has-puzzle-image');
-            }
-
-            tiles.forEach((tileValue, currentPos) => {
-                if (tileValue === total - 1) return; // Leeres Feld überspringen
-
-                const row = Math.floor(currentPos / size);
-                const col = currentPos % size;
-                const origRow = Math.floor(tileValue / size);
-                const origCol = tileValue % size;
-
-                const tileEl = document.createElement('div');
-                tileEl.className = 'puzzle-tile';
-                tileEl.style.width = `${tilePercent}%`;
-                tileEl.style.height = `${tilePercent}%`;
-                tileEl.style.transform = `translate(${col * 100}%, ${row * 100}%)`;
-
-                const innerEl = document.createElement('div');
-                innerEl.className = 'tile-inner';
-
-                if (activePuzzleImg) {
-                    innerEl.style.backgroundImage = `url('${activePuzzleImg}')`;
-                    innerEl.style.backgroundSize = `${size * 100}% ${size * 100}%`;
-                    const posX = size > 1 ? (origCol / (size - 1)) * 100 : 0;
-                    const posY = size > 1 ? (origRow / (size - 1)) * 100 : 0;
-                    innerEl.style.backgroundPosition = `${posX}% ${posY}%`;
-                }
-
-                const numSpan = document.createElement('span');
-                numSpan.className = 'tile-number';
-                numSpan.textContent = tileValue + 1;
-                innerEl.appendChild(numSpan);
-
-                tileEl.appendChild(innerEl);
-                tileEl.addEventListener('click', () => moveTile(currentPos));
-                boardEl.appendChild(tileEl);
-            });
-        }
-
-        // Bewegt eine Kachel, wenn sie neben dem leeren Feld liegt
-        function moveTile(clickedIndex) {
-            if (isSolved) return;
-            const size = CONFIG.GRID_SIZE;
-            const neighbors = getNeighbors(emptyIndex, size);
-
-            if (neighbors.includes(clickedIndex)) {
-                [tiles[emptyIndex], tiles[clickedIndex]] = [tiles[clickedIndex], tiles[emptyIndex]];
-                emptyIndex = clickedIndex;
-                renderBoard();
-
-                if (checkWin()) {
-                    handlePuzzleSolved();
-                }
-            }
-        }
-
-        // Prüft, ob alle Kacheln in der richtigen Reihenfolge sind
-        function checkWin() {
-            for (let i = 0; i < tiles.length; i++) {
-                if (tiles[i] !== i) return false;
-            }
-            return true;
-        }
-
-        /**
-         * Zeigt nach dem Lösen zunächst das Ei zum Zerbrechen (5 Klicks).
-         */
-        function handlePuzzleSolved() {
-            isSolved = true;
-            eggClicks = 0;
-
-            setTimeout(() => {
-                pageTitle.textContent = CONFIG.WIN_TITLE;
-                pageSubtitle.classList.add('hidden');
-
-                // Spielfeld ausblenden und Ei-Stufe einblenden
-                gameView.classList.add('hidden');
-                eggStage.classList.remove('hidden');
-                finalImageCard.classList.add('hidden');
-                finalGiftImage.src = CONFIG.REVEAL_IMAGE;
-                secondGiftImage.src = CONFIG.SECOND_IMAGE;
-                programmImage.src = CONFIG.PROGRAMM_IMAGE;
-                revealView.classList.remove('hidden');
-
-                // Kleines Start-Konfetti
-                if (typeof confetti === 'function') {
-                    confetti({ particleCount: 35, spread: 55, origin: { y: 0.65 } });
-                }
-            }, 260);
-        }
-
-        // Klick-Handler für das Überraschungs-Ei (5x klicken zum Aufbrechen)
-        eggBtn.addEventListener('click', () => {
-            eggClicks++;
-            const required = CONFIG.EGG_CLICKS_REQUIRED || 5;
-            const remaining = required - eggClicks;
-
-            // Wackel-Animation neu triggern
-            eggBtn.classList.remove('animate-egg-shake');
-            void eggBtn.offsetWidth;
-            eggBtn.classList.add('animate-egg-shake');
-
-            if (remaining > 0) {
-                // Risse schrittweise sichtbar machen
-                const crackIndex = Math.min(4, Math.ceil((eggClicks / required) * 4));
-                for (let i = 1; i <= crackIndex; i++) {
-                    document.getElementById(`crack-${i}`).classList.remove('hidden');
-                }
-                eggHint.textContent = remaining === 1 ? 'Ещё 1 раз!! 💥' : `Ещё ${remaining} раза 🥚`;
-            } else {
-                // Beim 5. Klick: Ei verschwindet, Bilder & Programm-Button erscheinen mit großem Konfetti!
-                eggStage.classList.add('hidden');
-                finalImageCard.classList.remove('hidden');
-                fireConfetti();
-            }
-        });
-
-        // Klick-Handler für den Programm-Button
-        programmBtn.addEventListener('click', () => {
-            const isHidden = programmContent.classList.toggle('hidden');
-            programmChevron.style.transform = isHidden ? 'rotate(0deg)' : 'rotate(180deg)';
-        });
-
-        /**
-         * Konfetti-Effekt bei der Enthüllung.
-         */
-        function fireConfetti() {
-            if (typeof confetti !== 'function') return;
-            confetti({
-                particleCount: 110,
-                spread: 80,
-                origin: { y: 0.6 }
-            });
-        }
-
-        shuffleBtn.addEventListener('click', startNewPuzzle);
-
-        // Pfeiltasten-Steuerung
-        document.addEventListener('keydown', (e) => {
-            if (isSolved) return;
-            const size = CONFIG.GRID_SIZE;
-            const emptyRow = Math.floor(emptyIndex / size);
-            const emptyCol = emptyIndex % size;
-            let targetIndex = -1;
-
-            if (e.key === 'ArrowUp' && emptyRow < size - 1) targetIndex = emptyIndex + size;
-            else if (e.key === 'ArrowDown' && emptyRow > 0) targetIndex = emptyIndex - size;
-            else if (e.key === 'ArrowLeft' && emptyCol < size - 1) targetIndex = emptyIndex + 1;
-            else if (e.key === 'ArrowRight' && emptyCol > 0) targetIndex = emptyIndex - 1;
-
-            if (targetIndex !== -1) {
-                e.preventDefault();
-                moveTile(targetIndex);
-            }
-        });
-
-        // Touch-Swipe-Unterstützung für Smartphones
-        boardEl.addEventListener('touchstart', (e) => {
-            if (e.touches.length === 1) {
-                touchStartX = e.touches[0].clientX;
-                touchStartY = e.touches[0].clientY;
-            }
-        }, { passive: true });
-
-        boardEl.addEventListener('touchend', (e) => {
-            if (isSolved || e.changedTouches.length !== 1) return;
-            const dx = e.changedTouches[0].clientX - touchStartX;
-            const dy = e.changedTouches[0].clientY - touchStartY;
-            if (Math.max(Math.abs(dx), Math.abs(dy)) < 25) return;
-
-            const size = CONFIG.GRID_SIZE;
-            const emptyRow = Math.floor(emptyIndex / size);
-            const emptyCol = emptyIndex % size;
-            let targetIndex = -1;
-
-            if (Math.abs(dx) > Math.abs(dy)) {
-                if (dx < 0 && emptyCol < size - 1) targetIndex = emptyIndex + 1;
-                else if (dx > 0 && emptyCol > 0) targetIndex = emptyIndex - 1;
-            } else {
-                if (dy < 0 && emptyRow < size - 1) targetIndex = emptyIndex + size;
-                else if (dy > 0 && emptyRow > 0) targetIndex = emptyIndex - size;
-            }
-
-            if (targetIndex !== -1) {
-                moveTile(targetIndex);
-            }
-        }, { passive: true });
-
-        // Spiel beim Laden starten
-        window.addEventListener('DOMContentLoaded', () => {
-            startNewPuzzle();
-        });
-    </script>
-</body>
-</html>
