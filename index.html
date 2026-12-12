@@ -103,6 +103,19 @@
         .animate-reveal {
             animation: revealZoom 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
         }
+
+        /* Wackel-Animation beim Anklicken des Überraschungs-Eis */
+        @keyframes eggShake {
+            0%, 100% { transform: rotate(0deg) scale(1); }
+            20% { transform: rotate(-9deg) scale(1.06); }
+            40% { transform: rotate(9deg) scale(1.06); }
+            60% { transform: rotate(-6deg) scale(1.03); }
+            80% { transform: rotate(6deg) scale(1.03); }
+        }
+
+        .animate-egg-shake {
+            animation: eggShake 0.36s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+        }
     </style>
 </head>
 <body class="flex flex-col items-center justify-center p-4 sm:p-6 text-slate-800">
@@ -138,9 +151,52 @@
             </div>
         </div>
 
-        <!-- ENTHÜLLUNGS-ANSICHT (erscheint nach dem Lösen: NUR EIN Bild + oben "поздравляю!!") -->
+        <!-- ENTHÜLLUNGS-ANSICHT (erst 5x auf das Ei klicken, dann erscheint NUR das Bild + oben "поздравляю!!") -->
         <div id="reveal-view" class="hidden w-full max-w-[420px] flex flex-col items-center animate-reveal">
-            <div class="w-full rounded-3xl overflow-hidden bg-white shadow-2xl border-4 border-white">
+            
+            <!-- Interaktives Ei zum Zerbrechen (5 Klicks) -->
+            <div id="egg-stage" class="flex flex-col items-center justify-center py-6 select-none">
+                <button id="egg-btn" type="button" aria-label="Нажми чтобы разбить"
+                    class="relative w-52 h-64 flex items-center justify-center cursor-pointer focus:outline-none transition-transform active:scale-95">
+                    <!-- SVG-Ei mit dynamischen Rissen -->
+                    <svg id="egg-svg" viewBox="0 0 200 250" class="w-full h-full drop-shadow-2xl overflow-visible">
+                        <defs>
+                            <radialGradient id="eggGrad" cx="35%" cy="30%" r="70%">
+                                <stop offset="0%" stop-color="#ffffff" />
+                                <stop offset="55%" stop-color="#fef3c7" />
+                                <stop offset="100%" stop-color="#fde68a" />
+                            </radialGradient>
+                        </defs>
+                        <!-- Ei-Form -->
+                        <path d="M100 14 C152 14, 184 95, 184 156 C184 206, 148 238, 100 238 C52 238, 16 206, 16 156 C16 95, 48 14, 100 14 Z"
+                              fill="url(#eggGrad)" stroke="#f59e0b" stroke-width="4" />
+                        <!-- Dekorative Punkte -->
+                        <circle cx="65" cy="95" r="8" fill="#f472b6" opacity="0.45" />
+                        <circle cx="138" cy="115" r="10" fill="#60a5fa" opacity="0.45" />
+                        <circle cx="75" cy="175" r="9" fill="#a78bfa" opacity="0.45" />
+                        <circle cx="132" cy="182" r="7" fill="#34d399" opacity="0.45" />
+
+                        <!-- Riss 1 (ab Klick 1) -->
+                        <path id="crack-1" class="hidden" d="M100 16 L92 52 L108 74 L95 96"
+                              fill="none" stroke="#78350f" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+                        <!-- Riss 2 (ab Klick 2) -->
+                        <path id="crack-2" class="hidden" d="M95 96 L72 114 L84 136 L64 154"
+                              fill="none" stroke="#78350f" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+                        <!-- Riss 3 (ab Klick 3) -->
+                        <path id="crack-3" class="hidden" d="M108 74 L132 95 L120 122 L144 142"
+                              fill="none" stroke="#78350f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+                        <!-- Riss 4 (ab Klick 4 - kurz vorm Aufbrechen) -->
+                        <path id="crack-4" class="hidden" d="M84 136 L106 158 L92 186 L112 212 M64 154 L42 168 M144 142 L166 156"
+                              fill="none" stroke="#78350f" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                </button>
+                <p id="egg-hint" class="mt-3 text-base font-semibold text-slate-700 bg-white/80 px-4 py-1.5 rounded-full shadow-sm">
+                    Нажми 5 раз 🥚
+                </p>
+            </div>
+
+            <!-- Das eigentliche Überraschungsbild (erscheint erst nach dem 5. Klick) -->
+            <div id="final-image-card" class="hidden w-full rounded-3xl overflow-hidden bg-white shadow-2xl border-4 border-white animate-reveal">
                 <img id="final-gift-image" class="w-full h-auto max-h-[75vh] object-contain block mx-auto" alt="Подарок">
             </div>
         </div>
@@ -174,7 +230,10 @@
             // Texte oben:
             INITIAL_TITLE: 'С днём рождения Котитос',
             INITIAL_SUBTITLE: 'разгадай пацл 🐟',
-            WIN_TITLE: 'поздравляю!!'
+            WIN_TITLE: 'поздравляю!!',
+
+            // Wie oft man auf das Ei klicken muss:
+            EGG_CLICKS_REQUIRED: 5
         };
 
         // ===================================================================
@@ -183,6 +242,7 @@
         let tiles = [];
         let emptyIndex = 0;
         let isSolved = false;
+        let eggClicks = 0;
         let touchStartX = 0;
         let touchStartY = 0;
 
@@ -191,6 +251,10 @@
         const pageSubtitle = document.getElementById('page-subtitle');
         const gameView = document.getElementById('game-view');
         const revealView = document.getElementById('reveal-view');
+        const eggStage = document.getElementById('egg-stage');
+        const eggBtn = document.getElementById('egg-btn');
+        const eggHint = document.getElementById('egg-hint');
+        const finalImageCard = document.getElementById('final-image-card');
         const boardEl = document.getElementById('puzzle-board');
         const shuffleBtn = document.getElementById('shuffle-btn');
         const finalGiftImage = document.getElementById('final-gift-image');
@@ -198,11 +262,18 @@
         // Initialisiert und mischt ein neues lösbares Puzzle
         function startNewPuzzle() {
             isSolved = false;
+            eggClicks = 0;
             pageTitle.textContent = CONFIG.INITIAL_TITLE;
             pageSubtitle.textContent = CONFIG.INITIAL_SUBTITLE;
             pageSubtitle.classList.remove('hidden');
 
             revealView.classList.add('hidden');
+            eggStage.classList.remove('hidden');
+            finalImageCard.classList.add('hidden');
+            for (let c = 1; c <= 4; c++) {
+                document.getElementById(`crack-${c}`).classList.add('hidden');
+            }
+            eggHint.textContent = `Нажми ${CONFIG.EGG_CLICKS_REQUIRED} раз 🥚`;
             gameView.classList.remove('hidden');
 
             const size = CONFIG.GRID_SIZE;
@@ -320,24 +391,55 @@
         }
 
         /**
-         * Zeigt nach dem Lösen oben "поздравляю!!" und darunter NUR das eine Bild.
+         * Zeigt nach dem Lösen zunächst das Ei zum Zerbrechen (5 Klicks).
          */
         function handlePuzzleSolved() {
             isSolved = true;
+            eggClicks = 0;
 
             setTimeout(() => {
-                // Oben nur noch "поздравляю!!" anzeigen
                 pageTitle.textContent = CONFIG.WIN_TITLE;
                 pageSubtitle.classList.add('hidden');
 
-                // Spielfeld ausblenden und das eine Bild einblenden
+                // Spielfeld ausblenden und Ei-Stufe einblenden
                 gameView.classList.add('hidden');
+                eggStage.classList.remove('hidden');
+                finalImageCard.classList.add('hidden');
                 finalGiftImage.src = CONFIG.REVEAL_IMAGE;
                 revealView.classList.remove('hidden');
 
-                fireConfetti();
+                // Kleines Start-Konfetti
+                if (typeof confetti === 'function') {
+                    confetti({ particleCount: 35, spread: 55, origin: { y: 0.65 } });
+                }
             }, 260);
         }
+
+        // Klick-Handler für das Überraschungs-Ei (5x klicken zum Aufbrechen)
+        eggBtn.addEventListener('click', () => {
+            eggClicks++;
+            const required = CONFIG.EGG_CLICKS_REQUIRED || 5;
+            const remaining = required - eggClicks;
+
+            // Wackel-Animation neu triggern
+            eggBtn.classList.remove('animate-egg-shake');
+            void eggBtn.offsetWidth;
+            eggBtn.classList.add('animate-egg-shake');
+
+            if (remaining > 0) {
+                // Risse schrittweise sichtbar machen
+                const crackIndex = Math.min(4, Math.ceil((eggClicks / required) * 4));
+                for (let i = 1; i <= crackIndex; i++) {
+                    document.getElementById(`crack-${i}`).classList.remove('hidden');
+                }
+                eggHint.textContent = remaining === 1 ? 'Ещё 1 раз!! 💥' : `Ещё ${remaining} раза 🥚`;
+            } else {
+                // Beim 5. Klick: Ei verschwindet, Bild erscheint mit großem Konfetti!
+                eggStage.classList.add('hidden');
+                finalImageCard.classList.remove('hidden');
+                fireConfetti();
+            }
+        });
 
         /**
          * Konfetti-Effekt bei der Enthüllung.
@@ -345,8 +447,8 @@
         function fireConfetti() {
             if (typeof confetti !== 'function') return;
             confetti({
-                particleCount: 85,
-                spread: 70,
+                particleCount: 110,
+                spread: 80,
                 origin: { y: 0.6 }
             });
         }
