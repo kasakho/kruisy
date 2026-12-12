@@ -196,8 +196,49 @@
             </div>
 
             <!-- Das eigentliche Überraschungsbild (erscheint erst nach dem 5. Klick) -->
-            <div id="final-image-card" class="hidden w-full rounded-3xl overflow-hidden bg-white shadow-2xl border-4 border-white animate-reveal">
-                <img id="final-gift-image" class="w-full h-auto max-h-[75vh] object-contain block mx-auto" alt="Подарок">
+            <div id="final-image-card" class="hidden w-full flex flex-col items-center gap-4 animate-reveal">
+                <!-- Erstes Überraschungsbild -->
+                <div class="w-full rounded-3xl overflow-hidden bg-white shadow-2xl border-4 border-white">
+                    <img id="final-gift-image" class="w-full h-auto max-h-[75vh] object-contain block mx-auto" alt="Подарок">
+                </div>
+
+                <!-- Zweites Bild direkt darunter -->
+                <div class="w-full rounded-3xl overflow-hidden bg-white shadow-2xl border-4 border-white">
+                    <img id="second-gift-image" class="w-full h-auto max-h-[75vh] object-contain block mx-auto" alt="Подарок 2">
+                </div>
+
+                <!-- Programm-Button -->
+                <button id="programm-btn" type="button"
+                    class="w-full py-3 px-5 bg-white hover:bg-slate-50 text-slate-800 font-semibold text-base rounded-2xl shadow-lg border border-slate-200/80 active:scale-[0.98] transition flex items-center justify-center gap-2">
+                    <span>📋</span>
+                    <span>Programm</span>
+                    <span id="programm-chevron" class="text-xs transition-transform duration-200">▼</span>
+                </button>
+
+                <!-- Ausklappbare Programm-Liste + Bild darunter -->
+                <div id="programm-content" class="hidden w-full flex flex-col gap-4 animate-reveal">
+                    <div class="w-full bg-white/95 backdrop-blur-md rounded-3xl p-5 shadow-xl border border-white text-left">
+                        <ul class="space-y-3 text-sm sm:text-base text-slate-700 font-medium">
+                            <li class="flex items-start gap-2.5">
+                                <span class="text-sky-500 font-bold">•</span>
+                                <span><strong>Abfahrt:</strong> 09.01. Köln Messe 7:30 – München Hbf 11:40</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <span class="text-sky-500 font-bold">•</span>
+                                <span>10.11. Lenggries ⛷️ – Skigebiet Brauneck</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <span class="text-sky-500 font-bold">•</span>
+                                <span>11.01. 19:28 München Hbf – Siegburg/Bonn</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Bild unter dem Programm -->
+                    <div class="w-full rounded-3xl overflow-hidden bg-white shadow-2xl border-4 border-white">
+                        <img id="programm-image" class="w-full h-auto max-h-[75vh] object-contain block mx-auto" alt="Programm Bild">
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -215,8 +256,14 @@
          * wie diese index.html Datei (oder ändere unten den Dateinamen bei REVEAL_IMAGE).
          */
         const CONFIG = {
-            // Bild, das NACH dem Lösen angezeigt wird:
+            // 1. Bild, das NACH dem Zerbrechen des Eis angezeigt wird:
             REVEAL_IMAGE: './geschenk2.jpg',
+
+            // 2. Zweites Bild direkt darunter:
+            SECOND_IMAGE: './Image2.jpg',
+
+            // 3. Bild unter der Programm-Liste:
+            PROGRAMM_IMAGE: './programm.jpg',
 
             // Optionales Bild AUF den Puzzle-Kacheln (leer lassen = saubere, schlichte Kacheln):
             PUZZLE_IMAGE: './puzzle.jpg',
@@ -230,7 +277,7 @@
             // Texte oben:
             INITIAL_TITLE: 'С днём рождения Котитос',
             INITIAL_SUBTITLE: 'разгадай пацл 🐟',
-            WIN_TITLE: 'поздравляю!!',
+            WIN_TITLE: 'Полители Крысий ⛷️',
 
             // Wie oft man auf das Ei klicken muss:
             EGG_CLICKS_REQUIRED: 5
@@ -258,6 +305,11 @@
         const boardEl = document.getElementById('puzzle-board');
         const shuffleBtn = document.getElementById('shuffle-btn');
         const finalGiftImage = document.getElementById('final-gift-image');
+        const secondGiftImage = document.getElementById('second-gift-image');
+        const programmBtn = document.getElementById('programm-btn');
+        const programmChevron = document.getElementById('programm-chevron');
+        const programmContent = document.getElementById('programm-content');
+        const programmImage = document.getElementById('programm-image');
 
         // Initialisiert und mischt ein neues lösbares Puzzle
         function startNewPuzzle() {
@@ -270,6 +322,8 @@
             revealView.classList.add('hidden');
             eggStage.classList.remove('hidden');
             finalImageCard.classList.add('hidden');
+            programmContent.classList.add('hidden');
+            programmChevron.style.transform = 'rotate(0deg)';
             for (let c = 1; c <= 4; c++) {
                 document.getElementById(`crack-${c}`).classList.add('hidden');
             }
@@ -406,6 +460,8 @@
                 eggStage.classList.remove('hidden');
                 finalImageCard.classList.add('hidden');
                 finalGiftImage.src = CONFIG.REVEAL_IMAGE;
+                secondGiftImage.src = CONFIG.SECOND_IMAGE;
+                programmImage.src = CONFIG.PROGRAMM_IMAGE;
                 revealView.classList.remove('hidden');
 
                 // Kleines Start-Konfetti
@@ -434,11 +490,17 @@
                 }
                 eggHint.textContent = remaining === 1 ? 'Ещё 1 раз!! 💥' : `Ещё ${remaining} раза 🥚`;
             } else {
-                // Beim 5. Klick: Ei verschwindet, Bild erscheint mit großem Konfetti!
+                // Beim 5. Klick: Ei verschwindet, Bilder & Programm-Button erscheinen mit großem Konfetti!
                 eggStage.classList.add('hidden');
                 finalImageCard.classList.remove('hidden');
                 fireConfetti();
             }
+        });
+
+        // Klick-Handler für den Programm-Button
+        programmBtn.addEventListener('click', () => {
+            const isHidden = programmContent.classList.toggle('hidden');
+            programmChevron.style.transform = isHidden ? 'rotate(0deg)' : 'rotate(180deg)';
         });
 
         /**
