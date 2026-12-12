@@ -251,6 +251,16 @@
                     <div class="w-full rounded-3xl overflow-hidden bg-white shadow-2xl border-4 border-white">
                         <img id="programm-image" class="w-full h-auto max-h-[75vh] object-contain block mx-auto" alt="Programm Bild">
                     </div>
+
+                    <!-- Zweites Bild unter dem Programm -->
+                    <div class="w-full rounded-3xl overflow-hidden bg-white shadow-2xl border-4 border-white">
+                        <img id="programm-image-2" class="w-full h-auto max-h-[75vh] object-contain block mx-auto" alt="Programm Bild 2">
+                    </div>
+
+                    <!-- Drittes Bild unter dem Programm -->
+                    <div class="w-full rounded-3xl overflow-hidden bg-white shadow-2xl border-4 border-white">
+                        <img id="programm-image-3" class="w-full h-auto max-h-[75vh] object-contain block mx-auto" alt="Programm Bild 3">
+                    </div>
                 </div>
             </div>
         </div>
@@ -276,7 +286,9 @@
             SECOND_IMAGE: './Image2.jpg',
 
             // 3. Bild unter der Programm-Liste:
-            PROGRAMM_IMAGE: './programm.jpg',
+            PROGRAMM_IMAGE: './programm1.jpg',
+            PROGRAMM_IMAGE_2: './programm2.jpg',
+            PROGRAMM_IMAGE_3: './programm3.jpg',
 
             // Optionales Bild AUF den Puzzle-Kacheln (leer lassen = saubere, schlichte Kacheln):
             PUZZLE_IMAGE: './puzzle.jpg',
@@ -323,6 +335,8 @@
         const programmChevron = document.getElementById('programm-chevron');
         const programmContent = document.getElementById('programm-content');
         const programmImage = document.getElementById('programm-image');
+        const programmImage2 = document.getElementById('programm-image-2');
+        const programmImage3 = document.getElementById('programm-image-3');
 
         // Initialisiert und mischt ein neues lösbares Puzzle
         function startNewPuzzle() {
@@ -475,6 +489,8 @@
                 finalGiftImage.src = CONFIG.REVEAL_IMAGE;
                 secondGiftImage.src = CONFIG.SECOND_IMAGE;
                 programmImage.src = CONFIG.PROGRAMM_IMAGE;
+                programmImage2.src = CONFIG.PROGRAMM_IMAGE_2;
+                programmImage3.src = CONFIG.PROGRAMM_IMAGE_3;
                 revealView.classList.remove('hidden');
 
                 // Kleines Start-Konfetti
@@ -513,79 +529,4 @@
         // Klick-Handler für den Programm-Button
         programmBtn.addEventListener('click', () => {
             const isHidden = programmContent.classList.toggle('hidden');
-            programmChevron.style.transform = isHidden ? 'rotate(0deg)' : 'rotate(180deg)';
-        });
-
-        /**
-- Konfetti-Effekt bei der Enthüllung.
-         */
-        function fireConfetti() {
-            if (typeof confetti !== 'function') return;
-            confetti({
-                particleCount: 110,
-                spread: 80,
-                origin: { y: 0.6 }
-            });
-        }
-
-        shuffleBtn.addEventListener('click', startNewPuzzle);
-
-        // Pfeiltasten-Steuerung
-        document.addEventListener('keydown', (e) => {
-            if (isSolved) return;
-            const size = CONFIG.GRID_SIZE;
-            const emptyRow = Math.floor(emptyIndex / size);
-            const emptyCol = emptyIndex % size;
-            let targetIndex = -1;
-
-            if (e.key === 'ArrowUp' && emptyRow < size - 1) targetIndex = emptyIndex + size;
-            else if (e.key === 'ArrowDown' && emptyRow > 0) targetIndex = emptyIndex - size;
-            else if (e.key === 'ArrowLeft' && emptyCol < size - 1) targetIndex = emptyIndex + 1;
-            else if (e.key === 'ArrowRight' && emptyCol > 0) targetIndex = emptyIndex - 1;
-
-            if (targetIndex !== -1) {
-                e.preventDefault();
-                moveTile(targetIndex);
-            }
-        });
-
-        // Touch-Swipe-Unterstützung für Smartphones
-        boardEl.addEventListener('touchstart', (e) => {
-            if (e.touches.length === 1) {
-                touchStartX = e.touches[0].clientX;
-                touchStartY = e.touches[0].clientY;
-            }
-        }, { passive: true });
-
-        boardEl.addEventListener('touchend', (e) => {
-            if (isSolved || e.changedTouches.length !== 1) return;
-            const dx = e.changedTouches[0].clientX - touchStartX;
-            const dy = e.changedTouches[0].clientY - touchStartY;
-            if (Math.max(Math.abs(dx), Math.abs(dy)) < 25) return;
-
-            const size = CONFIG.GRID_SIZE;
-            const emptyRow = Math.floor(emptyIndex / size);
-            const emptyCol = emptyIndex % size;
-            let targetIndex = -1;
-
-            if (Math.abs(dx) > Math.abs(dy)) {
-                if (dx < 0 && emptyCol < size - 1) targetIndex = emptyIndex + 1;
-                else if (dx > 0 && emptyCol > 0) targetIndex = emptyIndex - 1;
-            } else {
-                if (dy < 0 && emptyRow < size - 1) targetIndex = emptyIndex + size;
-                else if (dy > 0 && emptyRow > 0) targetIndex = emptyIndex - size;
-            }
-
-            if (targetIndex !== -1) {
-                moveTile(targetIndex);
-            }
-        }, { passive: true });
-
-        // Spiel beim Laden starten
-        window.addEventListener('DOMContentLoaded', () => {
-            startNewPuzzle();
-        });
-    </script>
-</body>
-</html>
-
+            programmChevron.style.transform = isHidden ? 'rotate(0deg)' : 'rotate(180deg
