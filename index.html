@@ -4,18 +4,21 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>С днём рождения Котитос! 🐟</title>
+    <!-- Tailwind CSS für modernes, responsives Styling -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Playfair Display (inkl. Kyrillisch) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
+    <!-- Canvas Confetti Bibliothek für die Feier-Animation -->
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
 
     <style>
         body {
             font-family: 'Inter', sans-serif;
             background: radial-gradient(circle at top left, #f0f9ff, #fdf2f8, #f5f3ff);
-            min-height: 100dvh;
-            overflow-x: clip;
+            min-height: 100vh;
+            overflow-x: hidden;
             touch-action: manipulation;
         }
 
@@ -23,6 +26,7 @@
             font-family: 'Playfair Display', serif;
         }
 
+        /* Puzzle-Container mit festem 1:1 Seitenverhältnis */
         .puzzle-board {
             position: relative;
             width: 100%;
@@ -37,10 +41,9 @@
             -webkit-user-select: none;
         }
 
+        /* Einzelne Puzzle-Kachel (Standard: sauber & minimalistisch ohne Spoiler-Bild) */
         .puzzle-tile {
             position: absolute;
-            top: 0;
-            left: 0;
             transition: transform 0.22s cubic-bezier(0.25, 1, 0.5, 1), filter 0.15s ease;
             cursor: pointer;
             box-sizing: border-box;
@@ -71,6 +74,7 @@
             transform: scale(0.96);
         }
 
+        /* Dezente Nummerierung auf leeren/minimalistischen Kacheln */
         .tile-number {
             font-size: 1.65rem;
             font-weight: 700;
@@ -79,10 +83,12 @@
             transition: all 0.2s ease;
         }
 
+        /* Falls optional ein Puzzle-Bild gesetzt wurde, Zahl ausblenden */
         .has-puzzle-image .tile-number {
             display: none;
         }
 
+        /* Sanftes Einblenden des einzigen Überraschungsbildes am Ende */
         @keyframes revealZoom {
             0% {
                 opacity: 0;
@@ -98,6 +104,7 @@
             animation: revealZoom 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
         }
 
+        /* Wackel-Animation beim Anklicken des Überraschungs-Eis */
         @keyframes eggShake {
             0%, 100% { transform: rotate(0deg) scale(1); }
             20% { transform: rotate(-9deg) scale(1.06); }
@@ -111,11 +118,13 @@
         }
     </style>
 </head>
-<body class="py-6 px-4 sm:px-6 text-slate-800">
+<body class="flex flex-col items-center justify-center p-4 sm:p-6 text-slate-800">
 
-    <main class="w-full max-w-md mx-auto flex flex-col items-center">
+    <!-- Hauptcontainer -->
+    <main class="w-full max-w-md flex flex-col items-center">
         
-        <header id="page-header" class="text-center mb-6">
+        <!-- Kopfbereich -->
+        <header class="text-center mb-6">
             <h1 id="page-title" class="font-serif-title text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight leading-tight">
                 С днём рождения Котитос
             </h1>
@@ -124,10 +133,15 @@
             </p>
         </header>
 
-        <!-- SPIEL-ANSICHT -->
+        <!-- SPIEL-ANSICHT (wird ausgeblendet, sobald das Puzzle gelöst ist) -->
         <div id="game-view" class="w-full flex flex-col items-center">
-            <div id="puzzle-board" class="puzzle-board"></div>
+            
+            <!-- Puzzle-Spielfeld -->
+            <div id="puzzle-board" class="puzzle-board">
+                <!-- Kacheln werden per JavaScript generiert -->
+            </div>
 
+            <!-- Dezente Steuerungsleiste unter dem Puzzle -->
             <div class="w-full max-w-[400px] flex items-center justify-center mt-5">
                 <button id="shuffle-btn" type="button"
                     class="w-full py-2.5 px-4 bg-white/90 hover:bg-white text-slate-700 font-semibold text-sm rounded-2xl shadow-sm border border-slate-200/80 active:scale-[0.98] transition flex items-center justify-center gap-1.5">
@@ -137,11 +151,14 @@
             </div>
         </div>
 
-        <!-- ENTHÜLLUNGS-ANSICHT -->
+        <!-- ENTHÜLLUNGS-ANSICHT (erst 5x auf das Ei klicken, dann erscheint NUR das Bild + oben "поздравляю!!") -->
         <div id="reveal-view" class="hidden w-full max-w-[420px] flex flex-col items-center animate-reveal">
+            
+            <!-- Interaktives Ei zum Zerbrechen (5 Klicks) -->
             <div id="egg-stage" class="flex flex-col items-center justify-center py-6 select-none">
-                <button id="egg-btn" type="button" aria-label="Яйцо"
+                <button id="egg-btn" type="button" aria-label="Нажми чтобы разбить"
                     class="relative w-52 h-64 flex items-center justify-center cursor-pointer focus:outline-none transition-transform active:scale-95">
+                    <!-- SVG-Ei mit dynamischen Rissen -->
                     <svg id="egg-svg" viewBox="0 0 200 250" class="w-full h-full drop-shadow-2xl overflow-visible">
                         <defs>
                             <radialGradient id="eggGrad" cx="35%" cy="30%" r="70%">
@@ -150,34 +167,47 @@
                                 <stop offset="100%" stop-color="#fde68a" />
                             </radialGradient>
                         </defs>
+                        <!-- Ei-Form -->
                         <path d="M100 14 C152 14, 184 95, 184 156 C184 206, 148 238, 100 238 C52 238, 16 206, 16 156 C16 95, 48 14, 100 14 Z"
                               fill="url(#eggGrad)" stroke="#f59e0b" stroke-width="4" />
+                        <!-- Dekorative Punkte -->
                         <circle cx="65" cy="95" r="8" fill="#f472b6" opacity="0.45" />
                         <circle cx="138" cy="115" r="10" fill="#60a5fa" opacity="0.45" />
                         <circle cx="75" cy="175" r="9" fill="#a78bfa" opacity="0.45" />
                         <circle cx="132" cy="182" r="7" fill="#34d399" opacity="0.45" />
 
+                        <!-- Riss 1 (ab Klick 1) -->
                         <path id="crack-1" class="hidden" d="M100 16 L92 52 L108 74 L95 96"
                               fill="none" stroke="#78350f" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+                        <!-- Riss 2 (ab Klick 2) -->
                         <path id="crack-2" class="hidden" d="M95 96 L72 114 L84 136 L64 154"
                               fill="none" stroke="#78350f" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+                        <!-- Riss 3 (ab Klick 3) -->
                         <path id="crack-3" class="hidden" d="M108 74 L132 95 L120 122 L144 142"
                               fill="none" stroke="#78350f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+                        <!-- Riss 4 (ab Klick 4 - kurz vorm Aufbrechen) -->
                         <path id="crack-4" class="hidden" d="M84 136 L106 158 L92 186 L112 212 M64 154 L42 168 M144 142 L166 156"
                               fill="none" stroke="#78350f" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
                     </svg>
                 </button>
+                <p id="egg-hint" class="mt-3 text-base font-semibold text-slate-700 bg-white/80 px-4 py-1.5 rounded-full shadow-sm">
+                    Нажми 5 раз 🥚
+                </p>
             </div>
 
+            <!-- Das eigentliche Überraschungsbild (erscheint erst nach dem 5. Klick) -->
             <div id="final-image-card" class="hidden w-full flex flex-col items-center gap-4 animate-reveal">
+                <!-- Erstes Überraschungsbild -->
                 <div class="w-full rounded-3xl overflow-hidden bg-white shadow-2xl border-4 border-white">
                     <img id="final-gift-image" class="w-full h-auto max-h-[75vh] object-contain block mx-auto" alt="Подарок">
                 </div>
 
+                <!-- Zweites Bild direkt darunter -->
                 <div class="w-full rounded-3xl overflow-hidden bg-white shadow-2xl border-4 border-white">
                     <img id="second-gift-image" class="w-full h-auto max-h-[75vh] object-contain block mx-auto" alt="Подарок 2">
                 </div>
 
+                <!-- Programm-Button -->
                 <button id="programm-btn" type="button"
                     class="w-full py-3 px-5 bg-white hover:bg-slate-50 text-slate-800 font-semibold text-base rounded-2xl shadow-lg border border-slate-200/80 active:scale-[0.98] transition flex items-center justify-center gap-2">
                     <span>📋</span>
@@ -185,28 +215,31 @@
                     <span id="programm-chevron" class="text-xs transition-transform duration-200">▼</span>
                 </button>
 
+                <!-- Ausklappbare Programm-Liste + Bild darunter -->
                 <div id="programm-content" class="hidden w-full flex flex-col gap-4 animate-reveal">
-                    <div class="w-full bg-white/95 backdrop-blur-md rounded-3xl p-5 shadow-xl border border-white text-left">
-                        <ul class="space-y-3 text-sm sm:text-base text-slate-700 font-medium">
-                            <li class="flex items-start gap-2.5">
-                                <span class="text-sky-500 font-bold">•</span>
-                                <span><strong>09.01. – Anreise:</strong> Köln Messe/Deutz (07:30 Uhr) → München Hbf (11:40 Uhr)</span>
-                            </li>
-                            <li class="flex items-start gap-2.5">
-                                <span class="text-sky-500 font-bold">•</span>
-                                <span><strong>09.01. (abends) – Check-in:</strong> Ankunft & Einchecken im Hotel in Lenggries</span>
-                            </li>
-                            <li class="flex items-start gap-2.5">
-                                <span class="text-sky-500 font-bold">•</span>
-                                <span><strong>10.01. – Pistentag:</strong> Lenggries (Skigebiet Brauneck) ⛷️</span>
-                            </li>
-                            <li class="flex items-start gap-2.5">
-                                <span class="text-sky-500 font-bold">•</span>
-                                <span><strong>11.01. – Rückreise:</strong> Ab München Hbf (19:28 Uhr) → Siegburg/Bonn</span>
-                            </li>
-                        </ul>
-                    </div>
+    <div class="w-full bg-white/95 backdrop-blur-md rounded-3xl p-5 shadow-xl border border-white text-left">
+        <ul class="space-y-3 text-sm sm:text-base text-slate-700 font-medium">
+            <li class="flex items-start gap-2.5">
+                <span class="text-sky-500 font-bold">•</span>
+                <span><strong>09.01. – Anreise:</strong> Köln Messe/Deutz (07:30 Uhr) → München Hbf (11:40 Uhr)</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+                <span class="text-sky-500 font-bold">•</span>
+                <span><strong>09.01. (abends) – Check-in:</strong> Ankunft & Einchecken im Hotel in Lenggries</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+                <span class="text-sky-500 font-bold">•</span>
+                <span><strong>10.01. – Pistentag:</strong> Lenggries (Skigebiet Brauneck) ⛷️</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+                <span class="text-sky-500 font-bold">•</span>
+                <span><strong>11.01. – Rückreise:</strong> Ab München Hbf (19:28 Uhr) → Siegburg/Bonn</span>
+            </li>
+        </ul>
+    </div>
+</div>
 
+                    <!-- Bild unter dem Programm -->
                     <div class="w-full rounded-3xl overflow-hidden bg-white shadow-2xl border-4 border-white">
                         <img id="programm-image" class="w-full h-auto max-h-[75vh] object-contain block mx-auto" alt="Programm Bild">
                     </div>
@@ -216,35 +249,63 @@
 
     </main>
 
+    <!-- ===================================================================== -->
+    <!-- KONFIGURATION & SPIELLOGIK                                            -->
+    <!-- ===================================================================== -->
     <script>
+        /**
+- ===================================================================
+- 🎁 EINSTELLUNGEN FÜR GITHUB PAGES:
+- ===================================================================
+- Lege dein Überraschungsbild als "geschenk.jpg" in denselben Ordner
+- wie diese index.html Datei (oder ändere unten den Dateinamen bei REVEAL_IMAGE).
+         */
         const CONFIG = {
+            // 1. Bild, das NACH dem Zerbrechen des Eis angezeigt wird:
             REVEAL_IMAGE: './geschenk2.jpg',
+
+            // 2. Zweites Bild direkt darunter:
             SECOND_IMAGE: './Image2.jpg',
+
+            // 3. Bild unter der Programm-Liste:
             PROGRAMM_IMAGE: './programm.jpg',
+
+            // Optionales Bild AUF den Puzzle-Kacheln (leer lassen = saubere, schlichte Kacheln):
             PUZZLE_IMAGE: './puzzle.jpg',
+
+            // Rastergröße: 3 = 3x3 Schiebepuzzle (8 Kacheln)
             GRID_SIZE: 3,
+
+            // Schwierigkeit: Anzahl der Misch-Züge (weniger = deutlich leichter)
             SHUFFLE_MOVES: 8,
+
+            // Texte oben:
             INITIAL_TITLE: 'С днём рождения Котитос',
             INITIAL_SUBTITLE: 'разгадай пацл 🐟',
             WIN_TITLE: 'Полители Крысий ⛷️',
+
+            // Wie oft man auf das Ei klicken muss:
             EGG_CLICKS_REQUIRED: 5
         };
 
+        // ===================================================================
+        // INTERNE VARIABLEN & ZUSTAND
+        // ===================================================================
         let tiles = [];
         let emptyIndex = 0;
         let isSolved = false;
         let eggClicks = 0;
         let touchStartX = 0;
         let touchStartY = 0;
-        let puzzleImageAvailable = false;
 
-        const pageHeader = document.getElementById('page-header');
+        // DOM-Elemente
         const pageTitle = document.getElementById('page-title');
         const pageSubtitle = document.getElementById('page-subtitle');
         const gameView = document.getElementById('game-view');
         const revealView = document.getElementById('reveal-view');
         const eggStage = document.getElementById('egg-stage');
         const eggBtn = document.getElementById('egg-btn');
+        const eggHint = document.getElementById('egg-hint');
         const finalImageCard = document.getElementById('final-image-card');
         const boardEl = document.getElementById('puzzle-board');
         const shuffleBtn = document.getElementById('shuffle-btn');
@@ -255,28 +316,10 @@
         const programmContent = document.getElementById('programm-content');
         const programmImage = document.getElementById('programm-image');
 
-        function preloadPuzzleImage() {
-            if (!CONFIG.PUZZLE_IMAGE) {
-                puzzleImageAvailable = false;
-                renderBoard();
-                return;
-            }
-            const img = new Image();
-            img.onload = () => {
-                puzzleImageAvailable = true;
-                renderBoard();
-            };
-            img.onerror = () => {
-                puzzleImageAvailable = false;
-                renderBoard();
-            };
-            img.src = CONFIG.PUZZLE_IMAGE;
-        }
-
+        // Initialisiert und mischt ein neues lösbares Puzzle
         function startNewPuzzle() {
             isSolved = false;
             eggClicks = 0;
-            pageHeader.classList.remove('hidden');
             pageTitle.textContent = CONFIG.INITIAL_TITLE;
             pageSubtitle.textContent = CONFIG.INITIAL_SUBTITLE;
             pageSubtitle.classList.remove('hidden');
@@ -289,6 +332,7 @@
             for (let c = 1; c <= 4; c++) {
                 document.getElementById(`crack-${c}`).classList.add('hidden');
             }
+            eggHint.textContent = `Нажми ${CONFIG.EGG_CLICKS_REQUIRED} раз 🥚`;
             gameView.classList.remove('hidden');
 
             const size = CONFIG.GRID_SIZE;
@@ -296,6 +340,7 @@
             tiles = Array.from({ length: total }, (_, i) => i);
             emptyIndex = total - 1;
 
+            // Lösbares, leichtes Mischen durch wenige gültige Züge vom Zielzustand aus
             let lastEmpty = -1;
             const shuffleSteps = CONFIG.SHUFFLE_MOVES || 8;
             for (let i = 0; i < shuffleSteps; i++) {
@@ -306,6 +351,7 @@
                 emptyIndex = randomNeighbor;
             }
 
+            // Falls durch Zufall doch schon gelöst, einen Zug machen
             if (checkWin()) {
                 const neighbors = getNeighbors(emptyIndex, size);
                 const randomNeighbor = neighbors[0];
@@ -316,6 +362,7 @@
             renderBoard();
         }
 
+        // Gibt gültige Nachbar-Indizes des leeren Feldes zurück
         function getNeighbors(index, size) {
             const row = Math.floor(index / size);
             const col = index % size;
@@ -327,11 +374,12 @@
             return neighbors;
         }
 
+        // Rendert alle Kacheln auf dem Spielfeld
         function renderBoard() {
             const size = CONFIG.GRID_SIZE;
             const total = size * size;
             const tilePercent = 100 / size;
-            const activePuzzleImg = puzzleImageAvailable ? CONFIG.PUZZLE_IMAGE : '';
+            const activePuzzleImg = CONFIG.PUZZLE_IMAGE;
 
             boardEl.innerHTML = '';
             if (activePuzzleImg) {
@@ -341,4 +389,196 @@
             }
 
             tiles.forEach((tileValue, currentPos) => {
-                if (
+                if (tileValue === total - 1) return; // Leeres Feld überspringen
+
+                const row = Math.floor(currentPos / size);
+                const col = currentPos % size;
+                const origRow = Math.floor(tileValue / size);
+                const origCol = tileValue % size;
+
+                const tileEl = document.createElement('div');
+                tileEl.className = 'puzzle-tile';
+                tileEl.style.width = `${tilePercent}%`;
+                tileEl.style.height = `${tilePercent}%`;
+                tileEl.style.transform = `translate(${col * 100}%, ${row * 100}%)`;
+
+                const innerEl = document.createElement('div');
+                innerEl.className = 'tile-inner';
+
+                if (activePuzzleImg) {
+                    innerEl.style.backgroundImage = `url('${activePuzzleImg}')`;
+                    innerEl.style.backgroundSize = `${size * 100}% ${size * 100}%`;
+                    const posX = size > 1 ? (origCol / (size - 1)) * 100 : 0;
+                    const posY = size > 1 ? (origRow / (size - 1)) * 100 : 0;
+                    innerEl.style.backgroundPosition = `${posX}% ${posY}%`;
+                }
+
+                const numSpan = document.createElement('span');
+                numSpan.className = 'tile-number';
+                numSpan.textContent = tileValue + 1;
+                innerEl.appendChild(numSpan);
+
+                tileEl.appendChild(innerEl);
+                tileEl.addEventListener('click', () => moveTile(currentPos));
+                boardEl.appendChild(tileEl);
+            });
+        }
+
+        // Bewegt eine Kachel, wenn sie neben dem leeren Feld liegt
+        function moveTile(clickedIndex) {
+            if (isSolved) return;
+            const size = CONFIG.GRID_SIZE;
+            const neighbors = getNeighbors(emptyIndex, size);
+
+            if (neighbors.includes(clickedIndex)) {
+                [tiles[emptyIndex], tiles[clickedIndex]] = [tiles[clickedIndex], tiles[emptyIndex]];
+                emptyIndex = clickedIndex;
+                renderBoard();
+
+                if (checkWin()) {
+                    handlePuzzleSolved();
+                }
+            }
+        }
+
+        // Prüft, ob alle Kacheln in der richtigen Reihenfolge sind
+        function checkWin() {
+            for (let i = 0; i < tiles.length; i++) {
+                if (tiles[i] !== i) return false;
+            }
+            return true;
+        }
+
+        /**
+- Zeigt nach dem Lösen zunächst das Ei zum Zerbrechen (5 Klicks).
+         */
+        function handlePuzzleSolved() {
+            isSolved = true;
+            eggClicks = 0;
+
+            setTimeout(() => {
+                pageTitle.textContent = CONFIG.WIN_TITLE;
+                pageSubtitle.classList.add('hidden');
+
+                // Spielfeld ausblenden und Ei-Stufe einblenden
+                gameView.classList.add('hidden');
+                eggStage.classList.remove('hidden');
+                finalImageCard.classList.add('hidden');
+                finalGiftImage.src = CONFIG.REVEAL_IMAGE;
+                secondGiftImage.src = CONFIG.SECOND_IMAGE;
+                programmImage.src = CONFIG.PROGRAMM_IMAGE;
+                revealView.classList.remove('hidden');
+
+                // Kleines Start-Konfetti
+                if (typeof confetti === 'function') {
+                    confetti({ particleCount: 35, spread: 55, origin: { y: 0.65 } });
+                }
+            }, 260);
+        }
+
+        // Klick-Handler für das Überraschungs-Ei (5x klicken zum Aufbrechen)
+        eggBtn.addEventListener('click', () => {
+            eggClicks++;
+            const required = CONFIG.EGG_CLICKS_REQUIRED || 5;
+            const remaining = required - eggClicks;
+
+            // Wackel-Animation neu triggern
+            eggBtn.classList.remove('animate-egg-shake');
+            void eggBtn.offsetWidth;
+            eggBtn.classList.add('animate-egg-shake');
+
+            if (remaining > 0) {
+                // Risse schrittweise sichtbar machen
+                const crackIndex = Math.min(4, Math.ceil((eggClicks / required) * 4));
+                for (let i = 1; i <= crackIndex; i++) {
+                    document.getElementById(`crack-${i}`).classList.remove('hidden');
+                }
+                eggHint.textContent = remaining === 1 ? 'Ещё 1 раз!! 💥' : `Ещё ${remaining} раза 🥚`;
+            } else {
+                // Beim 5. Klick: Ei verschwindet, Bilder & Programm-Button erscheinen mit großem Konfetti!
+                eggStage.classList.add('hidden');
+                finalImageCard.classList.remove('hidden');
+                fireConfetti();
+            }
+        });
+
+        // Klick-Handler für den Programm-Button
+        programmBtn.addEventListener('click', () => {
+            const isHidden = programmContent.classList.toggle('hidden');
+            programmChevron.style.transform = isHidden ? 'rotate(0deg)' : 'rotate(180deg)';
+        });
+
+        /**
+- Konfetti-Effekt bei der Enthüllung.
+         */
+        function fireConfetti() {
+            if (typeof confetti !== 'function') return;
+            confetti({
+                particleCount: 110,
+                spread: 80,
+                origin: { y: 0.6 }
+            });
+        }
+
+        shuffleBtn.addEventListener('click', startNewPuzzle);
+
+        // Pfeiltasten-Steuerung
+        document.addEventListener('keydown', (e) => {
+            if (isSolved) return;
+            const size = CONFIG.GRID_SIZE;
+            const emptyRow = Math.floor(emptyIndex / size);
+            const emptyCol = emptyIndex % size;
+            let targetIndex = -1;
+
+            if (e.key === 'ArrowUp' && emptyRow < size - 1) targetIndex = emptyIndex + size;
+            else if (e.key === 'ArrowDown' && emptyRow > 0) targetIndex = emptyIndex - size;
+            else if (e.key === 'ArrowLeft' && emptyCol < size - 1) targetIndex = emptyIndex + 1;
+            else if (e.key === 'ArrowRight' && emptyCol > 0) targetIndex = emptyIndex - 1;
+
+            if (targetIndex !== -1) {
+                e.preventDefault();
+                moveTile(targetIndex);
+            }
+        });
+
+        // Touch-Swipe-Unterstützung für Smartphones
+        boardEl.addEventListener('touchstart', (e) => {
+            if (e.touches.length === 1) {
+                touchStartX = e.touches[0].clientX;
+                touchStartY = e.touches[0].clientY;
+            }
+        }, { passive: true });
+
+        boardEl.addEventListener('touchend', (e) => {
+            if (isSolved || e.changedTouches.length !== 1) return;
+            const dx = e.changedTouches[0].clientX - touchStartX;
+            const dy = e.changedTouches[0].clientY - touchStartY;
+            if (Math.max(Math.abs(dx), Math.abs(dy)) < 25) return;
+
+            const size = CONFIG.GRID_SIZE;
+            const emptyRow = Math.floor(emptyIndex / size);
+            const emptyCol = emptyIndex % size;
+            let targetIndex = -1;
+
+            if (Math.abs(dx) > Math.abs(dy)) {
+                if (dx < 0 && emptyCol < size - 1) targetIndex = emptyIndex + 1;
+                else if (dx > 0 && emptyCol > 0) targetIndex = emptyIndex - 1;
+            } else {
+                if (dy < 0 && emptyRow < size - 1) targetIndex = emptyIndex + size;
+                else if (dy > 0 && emptyRow > 0) targetIndex = emptyIndex - size;
+            }
+
+            if (targetIndex !== -1) {
+                moveTile(targetIndex);
+            }
+        }, { passive: true });
+
+        // Spiel beim Laden starten
+        window.addEventListener('DOMContentLoaded', () => {
+            startNewPuzzle();
+        });
+    </script>
+</body>
+</html>
+
+gib mir vorschau wie das aussieht NACHDEM man das puzzle gewonnen hat
