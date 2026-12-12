@@ -493,7 +493,7 @@
                 for (let i = 1; i <= crackIndex; i++) {
                     document.getElementById(`crack-${i}`).classList.remove('hidden');
                 }
-                eggHint.textContent = remaining === 1 ? 'Ещё 1 раз!! 💥' : `Ещё ${remaining} раза 🥚`;
+                eggHint.textContent = remaining === 1 ? '🥚' : `${remaining} 🥚`;
             } else {
                 // Beim 5. Klick: Ei verschwindet, Bilder & Programm-Button erscheinen mit großem Konfetti!
                 eggStage.classList.add('hidden');
@@ -581,4 +581,3 @@
 </body>
 </html>
 
-gib mir vorschau wie das aussieht NACHDEM man das puzzle gewonnen hat
